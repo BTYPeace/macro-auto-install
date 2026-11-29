@@ -1,20 +1,33 @@
 Param()
 
-# Windows installer for Fuzzy Macro (windows branch)
-# Downloads the `windows` branch zip from GitHub, extracts to Downloads, and runs install_dependencies.bat
+# Windows installer for Fuzzy Macro (main branch)
+# Downloads the `main` branch zip from GitHub, extracts to Downloads, and runs install_dependencies.bat
 
-Write-Host "Fuzzy Macro Windows installer (windows branch)"
+Write-Host "Fuzzy Macro Windows installer (main branch)"
 
 try {
     $AppDir = Join-Path -Path $env:USERPROFILE -ChildPath "Downloads\Fuzzy Macro"
+    # An older install goes to the Recycle Bin. Your profiles, patterns and data carry over.
+    $Keep = 'settings\profiles', 'src\data\user', 'src\data\models', 'settings\patterns'
+    $Stash = Join-Path -Path $env:TEMP -ChildPath ("fuzzy_keep_" + [guid]::NewGuid().ToString('N'))
     if (Test-Path $AppDir) {
-        Write-Host "Removing existing folder: $AppDir"
-        Remove-Item -Recurse -Force -LiteralPath $AppDir
+        Write-Host "Keeping your profiles, patterns and data from the existing install..."
+        foreach ($rel in $Keep) {
+            $src = Join-Path $AppDir $rel
+            if (Test-Path -LiteralPath $src) {
+                $dst = Join-Path $Stash $rel
+                New-Item -ItemType Directory -Path (Split-Path $dst -Parent) -Force | Out-Null
+                Move-Item -LiteralPath $src -Destination $dst
+            }
+        }
+        Write-Host "Moving the old folder to the Recycle Bin..."
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($AppDir, 'OnlyErrorDialogs', 'SendToRecycleBin')
     }
     New-Item -ItemType Directory -Path $AppDir | Out-Null
 
-    # Directly download the branch zip for the windows branch
-    $branch = 'windows'
+    # Directly download the branch zip for the main branch
+    $branch = 'main'
     $zipUrl = "https://github.com/Fuzzy-Team/Fuzzy-Macro/archive/refs/heads/$branch.zip"
 
     Write-Host "Downloading $zipUrl"
@@ -34,54 +47,27 @@ try {
         Remove-Item -Recurse -Force -LiteralPath $inner.FullName
     }
 
-    # Check for Python 3 installation; download and install if missing
-    Write-Host "Checking for Python 3 installation..."
-    $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
-    if (-not $pythonCmd) {
-        $pythonCmd = Get-Command python3 -ErrorAction SilentlyContinue
-    }
-    if ($pythonCmd) {
-        try {
-            $verOutput = & $pythonCmd.Source --version 2>&1
-        } catch {
-            $verOutput = ""
+    # Put your profiles, patterns and data back. Patterns: keep yours and add the built-in ones you don't have yet.
+    foreach ($rel in $Keep) {
+        $kept = Join-Path $Stash $rel
+        if (-not (Test-Path -LiteralPath $kept)) { continue }
+        $target = Join-Path $AppDir $rel
+        if ($rel -eq 'settings\patterns' -and (Test-Path -LiteralPath $target)) {
+            & robocopy $target $kept /E /XC /XN /XO /NFL /NDL /NJH /NJS /NP | Out-Null
         }
-    } else {
-        $verOutput = ""
+        if (Test-Path -LiteralPath $target) { Remove-Item -Recurse -Force -LiteralPath $target }
+        New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
+        Move-Item -LiteralPath $kept -Destination $target
     }
-    if ($verOutput -and $verOutput -match 'Python\s+([0-9]+)\.') {
-        $major = [int]$matches[1]
-    } else {
-        $major = 0
-    }
-    if ($major -ge 3) {
-        Write-Host "Python $verOutput detected; skipping installation."
-    } else {
-        Write-Host "Python 3 not found. Downloading and installing Python 3.9.8..."
-        $pythonUrl = 'https://www.python.org/ftp/python/3.9.8/python-3.9.8-amd64.exe'
-        $tmpPython = Join-Path -Path $env:TEMP -ChildPath 'python-3.9.8-amd64.exe'
-        try {
-            Invoke-WebRequest -Uri $pythonUrl -OutFile $tmpPython -UseBasicParsing
-            Write-Host "Downloaded Python installer to $tmpPython"
-            $arguments = 'InstallAllUsers=1','PrependPath=1'
-            Write-Host "Running Python installer (may prompt for elevation)..."
-            Start-Process -FilePath $tmpPython -ArgumentList $arguments -Wait -Verb runAs
-            Remove-Item $tmpPython -Force
-            Write-Host "Python installation step complete."
-        } catch {
-            Write-Host "Failed to download or install Python: $_"
-            Write-Host "You may need to install Python manually from $pythonUrl"
-        }
-    }
+    if (Test-Path -LiteralPath $Stash) { Remove-Item -Recurse -Force -LiteralPath $Stash }
 
-    # Run the bundled Windows dependency installer if present
+    # Run the bundled Windows dependency installer. It installs Python 3.9 if the PC doesn't have it.
     $installScript = Join-Path -Path $AppDir -ChildPath 'install_dependencies.bat'
-    if (Test-Path $installScript) {
-        Write-Host "Running dependency installer: $installScript"
-        Start-Process -FilePath $installScript -WorkingDirectory $AppDir -Verb runAs
-    } else {
-        Write-Host "Warning: install_dependencies.bat not found in $AppDir. You may need to install dependencies manually."
+    if (-not (Test-Path $installScript)) {
+        throw "install_dependencies.bat is missing from this Fuzzy Macro download."
     }
+    Write-Host "Running dependency installer: $installScript"
+    Start-Process -FilePath $installScript -WorkingDirectory $AppDir -Verb runAs
 
     # Create Desktop shortcut to run_macro.bat
     $runMacro = Join-Path -Path $AppDir -ChildPath 'run_macro.bat'
