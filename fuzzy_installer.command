@@ -156,7 +156,7 @@ grant_permission "AllFiles" "Full Disk Access"
 # macOS 27 replaced the Accessibility list with System & App Protection Override, where Terminal
 # is allowed to control Roblox.app.
 if (( $(sw_vers -productVersion | cut -d. -f1) >= 27 )); then
-    grant_permission "Accessibility" "Accessibility" "Turn Terminal on under System & App Protection Override. Add it with +, open it, add Roblox.app and set it to At Any Time, then click Continue."
+    grant_permission "Accessibility" "Accessibility" "Turn Terminal on under System & App Protection Override (called Device Control and Data Access before macOS 27.3). Add it with +, open it, add Roblox.app and set it to At Any Time, then click Continue."
 else
     grant_permission "Accessibility" "Accessibility"
 fi
