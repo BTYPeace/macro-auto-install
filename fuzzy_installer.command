@@ -129,7 +129,14 @@ WRAPPER="$HOME/Desktop/Fuzzy Macro Shortcut.command"
 cat > "$WRAPPER" <<EOF
 #!/bin/bash
 chmod +x "$APP_DIR/run_macro.command"
+# Find this shortcut's own Terminal window so it can be closed after the macro opens.
+WIN=\$(osascript -e "tell application \"Terminal\" to get id of (first window whose tty of selected tab is \"\$(tty)\")" 2>/dev/null)
 open -a Terminal "$APP_DIR/run_macro.command"
+# Close it after this shell exits, so Terminal doesn't ask to terminate a running process.
+if [ -n "\$WIN" ]; then
+    nohup osascript -e 'delay 1' -e "tell application \"Terminal\" to close (every window whose id is \$WIN)" >/dev/null 2>&1 &
+fi
+exit 0
 EOF
 chmod +x "$WRAPPER"
 
