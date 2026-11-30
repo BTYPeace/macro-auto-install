@@ -19,12 +19,12 @@ The installer downloads the newest [GitHub release](https://github.com/Fuzzy-Tea
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/macos/install.command)"
 ```
 
-## Windows (beta)
+## Windows
 
-Run in PowerShell as Administrator. Windows support is only on `main` for now, so install the `main` channel:
+Run in PowerShell as Administrator:
 
 ```
-& ([ScriptBlock]::Create((irm "https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/windows/install.ps1"))) main
+& ([ScriptBlock]::Create((irm "https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/windows/install.ps1")))
 ```
 
 | Script | What it does |
@@ -48,7 +48,7 @@ On macOS, add the channel after the closing quote, for example `beta`:
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/macos/install.command)" _ beta
 ```
 
-On Windows, add it after the command, as in the `main` example above.
+On Windows, add it after the command, for example `beta`.
 
 ## Older links
 

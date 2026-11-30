@@ -4,10 +4,10 @@
 #
 #   stable  the newest GitHub release marked Latest (default)
 #   beta    the newest GitHub release, including pre-releases
-#   main    the latest commit on main (the only version with Windows support so far)
+#   main    the latest commit on main
 #
 # Run in PowerShell as Administrator:
-#   & ([ScriptBlock]::Create((irm "https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/windows/install.ps1"))) main
+#   & ([ScriptBlock]::Create((irm "https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/windows/install.ps1")))
 Param(
     [ValidateSet('stable', 'beta', 'main')]
     [string]$Channel = 'stable'
