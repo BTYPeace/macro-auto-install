@@ -7,7 +7,7 @@
 #   main    the latest commit on main
 #
 # Run in PowerShell as Administrator:
-#   & ([ScriptBlock]::Create((irm "https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/windows/install.ps1")))
+#   & ([ScriptBlock]::Create((irm "https://raw.githubusercontent.com/Fuzzy-Team/macro-auto-install/refs/heads/main/windows/install.ps1"))) main
 Param(
     [ValidateSet('stable', 'beta', 'main')]
     [string]$Channel = 'stable'
