@@ -156,11 +156,17 @@ gui "Last step: Terminal permissions.\n\nSystem Settings will open four times. E
 
 grant_permission() {
     open "x-apple.systempreferences:com.apple.preference.security?Privacy_$1"
-    gui "Turn Terminal on under $2, then click Continue."
+    gui "${3:-Turn Terminal on under $2, then click Continue.}"
 }
 
 grant_permission "AllFiles" "Full Disk Access"
-grant_permission "Accessibility" "Accessibility"
+# macOS 27 replaced the Accessibility list with System & App Protection Override, where Terminal
+# is allowed to control Roblox.app.
+if (( $(sw_vers -productVersion | cut -d. -f1) >= 27 )); then
+    grant_permission "Accessibility" "Accessibility" "Turn Terminal on under Device Control and Data Access (macOS 27 to 27.2) or System & App Protection Override (macOS 27.3 and later). Add it with + if it isn't listed. On 27.3 and later, also open it, add Roblox.app and set it to At Any Time. Then click Continue."
+else
+    grant_permission "Accessibility" "Accessibility"
+fi
 grant_permission "ScreenCapture" "Screen Recording"
 grant_permission "ListenEvent" "Input Monitoring"
 
